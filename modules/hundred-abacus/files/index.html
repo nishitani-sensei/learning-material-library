@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff8e8">
+  <title>100玉そろばん</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./lessons.css">
+</head>
+<body>
+<div hidden><img id="red-stamp" alt="" src="./flower.svg"><img id="gold-stamp" alt="" src="./gold.svg"></div>
+<main>
+  <section id="home" class="screen" aria-label="ホーム">
+    <div class="desk" aria-hidden="true"><i class="ruler"></i><i class="pencil"></i><div class="tiles"><b>1</b><b>2</b><b>3</b></div></div>
+    <button class="paper how" data-help><i data-icon="book"></i>つかいかた</button>
+    <div class="welcome">
+      <h1><img src="./title.svg" alt="100玉そろばん"></h1>
+      <nav class="menu" aria-label="学習をえらぶ">
+        <button data-go="abacus" class="lesson primary">
+          <div class="art"><img src="./preview.svg" alt=""><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>
+          <div class="caption"><span>100<ruby>玉<rt>だま</rt></ruby>そろばんで<ruby>練習<rt>れんしゅう</rt></ruby></span><i data-icon="next"></i></div>
+        </button>
+        <button data-go="places" class="lesson yellow">
+          <div class="art"><img src="./places.svg" alt=""></div>
+          <div class="caption"><span><ruby>位取<rt>くらいど</rt></ruby>り<ruby>板<rt>ばん</rt></ruby>を<ruby>表示<rt>ひょうじ</rt></ruby></span><i data-icon="next"></i></div>
+        </button>
+        <button data-go="levels" class="lesson lilac">
+          <div class="art"><img src="./quiz.svg" alt=""></div>
+          <div class="caption"><span><ruby>数<rt>かず</rt></ruby>の<ruby>位<rt>くらい</rt></ruby>クイズ</span><i data-icon="next"></i></div>
+        </button>
+      </nav>
+    </div>
+  </section>
+  <section id="abacus" class="screen" hidden>
+    <header>
+      <button class="paper back" data-go="home"><i data-icon="home"></i>ホーム</button>
+      <h2><img src="./icon.svg" alt="">100玉そろばん</h2>
+      <button class="paper undo" id="a-undo"><i data-icon="undo"></i>もどす</button>
+      <button class="paper" id="a-clear"><i data-icon="reset"></i>リセット</button>
+      <button class="paper help" data-help aria-label="つかいかた"><i data-icon="help"></i></button>
+    </header>
+    <div class="practice">
+      <div class="wood" id="frame">
+        <i class="stud"></i><i class="stud"></i><i class="stud"></i><i class="stud"></i>
+        <div id="scale" aria-hidden="true"></div>
+        <div id="rods" role="group" aria-label="左へ動かした玉を数えます"></div>
+      </div>
+      <aside class="controls">
+        <div class="readout sheet">
+          <label class="picker"><select id="a-mode" aria-label="数の見せかた">
+            <option value="number">数字</option><option value="groups">まとまり</option>
+            <option value="formula">式</option><option value="place">位取り</option><option value="beads">玉だけ</option>
+          </select><i data-icon="down"></i></label>
+          <div id="a-answer" aria-live="polite" aria-atomic="true"></div>
+          <p class="a-tip" hidden>玉を おすか、<br>左へ すべらせよう</p>
+        </div>
+        <button id="a-five" class="sheet toggle" role="switch" aria-checked="false"><span>5のまとまり</span><i></i></button>
+        <button id="a-pack" class="green pack"><i data-icon="pack"></i>10のまとまりに</button>
+      </aside>
+    </div>
+  </section>
+  <section id="places" class="screen" hidden>
+    <header>
+      <button class="paper back" data-go="home"><i data-icon="home"></i>ホーム</button>
+      <h2>位取り板</h2>
+      <button class="paper undo" id="p-undo"><i data-icon="undo"></i>もどす</button>
+      <button class="paper" id="p-clear"><i data-icon="reset"></i>リセット</button>
+      <button class="paper help" data-help aria-label="つかいかた"><i data-icon="help"></i></button>
+    </header>
+    <div class="place-content">
+      <div class="p-top">
+        <label class="picker paper"><select id="p-range" aria-label="見せる位">
+          <option value="2">百まで</option><option value="4">万まで</option><option value="8">億まで</option>
+          <option value="12">兆まで</option><option value="decimal">小数をふくむ</option><option value="all">すべての位</option>
+        </select><i data-icon="down"></i></label>
+        <button class="green" id="p-input"><i data-icon="edit"></i>数を入れる</button>
+        <button class="paper" id="p-voice"><i data-icon="mic"></i>音声入力</button>
+      </div>
+      <div class="p-now"><strong id="p-number"></strong><span id="p-name"></span></div>
+      <div id="p-board" class="wood"><div class="columns"></div></div>
+      <div class="p-lower">
+        <div id="p-info" class="sheet"></div>
+        <div class="direction">
+          <div><button data-shift="2">×100</button><button data-shift="1">×10</button></div>
+          <div><button data-shift="-1">÷10</button><button data-shift="-2">÷100</button></div>
+        </div>
+      </div>
+      <div id="p-note" role="status"></div>
+    </div>
+  </section>
+  <section id="levels" class="screen" hidden>
+    <header>
+      <button class="paper back" data-go="home"><i data-icon="home"></i>ホーム</button>
+      <h2>数の位クイズ</h2>
+      <button class="paper help" data-help aria-label="つかいかた"><i data-icon="help"></i></button>
+    </header>
+    <div class="difficulty"><img src="./quiz.svg" alt=""><h3>レベルを えらぼう</h3>
+      <div id="level-list"></div>
+    </div>
+  </section>
+  <section id="quiz" class="screen" hidden>
+    <header>
+      <button class="paper back" data-go="home"><i data-icon="home"></i>ホーム</button>
+      <h2>数の位クイズ <small id="q-level"></small></h2>
+      <div id="progress"></div>
+      <button class="paper help" data-help aria-label="つかいかた"><i data-icon="help"></i></button>
+    </header>
+    <div id="q-body"></div>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="modal-title">
+  <div class="modal-heading"><h3 id="modal-title"></h3><button class="paper close" aria-label="とじる"><i data-icon="close"></i></button></div>
+  <div id="modal-content"></div>
+</dialog>
+<script src="./core.js"></script>
+<script src="./ui.js"></script>
+<script src="./abacus.js"></script>
+<script src="./places.js"></script>
+<script src="./questions.js"></script>
+<script src="./quiz.js"></script>
+<script src="./voice.js"></script>
+<script>UI.init()</script>
+<script src="../../shared/return.js" defer></script>
+</body>
+</html>

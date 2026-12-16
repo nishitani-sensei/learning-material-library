@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-4 0 800 144" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+ <g id="logo">
+   <path d="M68 55L88 37V106 M137 34C107 34 107 108 137 108C167 108 167 34 137 34 M201 34C171 34 171 108 201 108C231 108 231 34 201 34" stroke="var(--red,#ed5741)"/>
+   <path d="M251 41H318M284 42V104M256 72H312M247 105H323M305 87L313 94" stroke="var(--gold,#f39a21)"/>
+   <path d="M362 37L412 34L349 73Q392 65 424 62C375 68 362 110 410 110
+   M464 39L506 36L451 83C514 44 545 110 474 111
+   M558 38Q549 76 557 104L563 91M582 56L628 53M611 37L614 95C615 118 573 112 583 94Q595 78 632 103
+   M688 36Q669 71 656 106C667 82 690 56 693 93C695 120 720 112 730 83" stroke="var(--ink,#593826)"/>
+   <path d="M628 25L632 34M643 20L647 29" stroke="var(--ink,#593826)"/>
+ </g>
+ <g id="burst"><path d="M12 49L39 62M38 23L50 42M15 88L36 82" stroke="#f9ad27" stroke-width="9"/></g>
+</defs>
+<use xlink:href="#burst"/><use xlink:href="#burst" transform="translate(790 2) scale(-1 1)"/>
+<use xlink:href="#logo" style="--red:#eec88f;--gold:#eec88f;--ink:#eec88f" stroke-width="29" transform="translate(0 5)"/>
+<use xlink:href="#logo" style="--red:white;--gold:white;--ink:white" stroke-width="29"/>
+<use xlink:href="#logo" stroke-width="15"/>
+</svg>
