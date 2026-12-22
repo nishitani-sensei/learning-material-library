@@ -106,7 +106,56 @@ async function fetchJson(p:string){const response=await fetch(asset(p),{cache:'n
 async function load(){loading=true;loadError=false;render();try{students=parseCatalog(await fetchJson('catalog/student.json'),'student');const remembered=readStore('session',KEY.teacher);if(remembered){try{const conf=await fetchJson('library.config.json');if(remembered===conf.teacherMode.digest){teachers=parseCatalog(await fetchJson('catalog/teacher.json'),'teacher');teacher=true;}else sessionStorage.removeItem(KEY.teacher);}catch{teacher=false;}}}catch{loadError=true;}loading=false;readRoute();render();restorePosition();}
 function savePosition(){writeStore('session',KEY.position,JSON.stringify({url:location.href,y:window.scrollY}));}
 function restorePosition(){try{const saved=JSON.parse(readStore('session',KEY.position)||'null');if(saved?.url===location.href&&Number.isFinite(saved.y))requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,saved.y)));}catch{}}
-async function unlock(event:SubmitEvent){event.preventDefault();const field=document.querySelector<HTMLInputElement>('#teacher-password')!;const error=document.querySelector<HTMLParagraphElement>('#password-error')!;const button=document.querySelector<HTMLButtonElement>('#teacher-submit')!;button.disabled=true;button.textContent='確認しています…';error.textContent='';try{const config=await fetchJson('library.config.json');const conf=config.teacherMode;if(conf.algorithm!=='SHA-256'||typeof conf.salt!=='string'||typeof conf.digest!=='string')throw new Error('CONFIG');const bytes=new TextEncoder().encode(conf.salt+':'+field.value.trim());const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');if(digest!==conf.digest){error.textContent='パスワードがちがうようです。もう一度入力してください。';field.select();return;}const data=parseCatalog(await fetchJson('catalog/teacher.json'),'teacher');teachers=data;teacher=true;writeStore('session',KEY.teacher,digest);render();announce('先生モードになりました。仕事用の道具が加わりました。');document.querySelector<HTMLButtonElement>('[data-action="lock"]')?.focus();}catch{error.textContent='先生用を読み込めませんでした。通信を確認して、もう一度ためしてください。';}finally{const b=document.querySelector<HTMLButtonElement>('#teacher-submit');if(b){b.disabled=false;b.innerHTML=`先生用をひらく ${icon('arrow')}`;}}}
+function clearTeacherInput(dialog:HTMLDialogElement){
+  requestId++;
+  const field=dialog.querySelector<HTMLInputElement>('#teacher-password')!;
+  field.value='';
+  field.type='password';
+  const toggle=dialog.querySelector<HTMLButtonElement>('[data-action="show-password"]')!;
+  toggle.setAttribute('aria-pressed','false');
+  toggle.textContent='表示';
+  dialog.querySelector('#password-error')!.textContent='';
+  const submit=dialog.querySelector<HTMLButtonElement>('#teacher-submit')!;
+  submit.disabled=false;
+  submit.innerHTML=`先生用をひらく ${icon('arrow')}`;
+}
+async function unlock(event:SubmitEvent){
+  event.preventDefault();
+  const dialog=document.querySelector<HTMLDialogElement>('#teacher-dialog')!;
+  const field=dialog.querySelector<HTMLInputElement>('#teacher-password')!;
+  const error=dialog.querySelector<HTMLParagraphElement>('#password-error')!;
+  const button=dialog.querySelector<HTMLButtonElement>('#teacher-submit')!;
+  if(!dialog.open||button.disabled)return;
+  const id=++requestId;
+  // 途中で閉じた画面や、開き直す前の確認結果は反映しない。
+  const active=()=>id===requestId&&dialog.isConnected&&dialog.open;
+  button.disabled=true;
+  button.textContent='確認しています…';
+  error.textContent='';
+  try{
+    const config=await fetchJson('library.config.json');
+    if(!active())return;
+    const conf=config.teacherMode;
+    if(conf.algorithm!=='SHA-256'||typeof conf.salt!=='string'||typeof conf.digest!=='string')throw new Error('CONFIG');
+    const bytes=new TextEncoder().encode(conf.salt+':'+field.value.trim());
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
+    if(!active())return;
+    if(digest!==conf.digest){error.textContent='パスワードがちがうようです。もう一度入力してください。';field.select();return;}
+    const data=parseCatalog(await fetchJson('catalog/teacher.json'),'teacher');
+    if(!active())return;
+    field.value='';
+    teachers=data;
+    teacher=true;
+    writeStore('session',KEY.teacher,digest);
+    render();
+    announce('先生モードになりました。仕事用の道具が加わりました。');
+    document.querySelector<HTMLButtonElement>('[data-action="lock"]')?.focus();
+  }catch{
+    if(active())error.textContent='先生用を読み込めませんでした。通信を確認して、もう一度ためしてください。';
+  }finally{
+    if(active()){button.disabled=false;button.innerHTML=`先生用をひらく ${icon('arrow')}`;}
+  }
+}
 document.addEventListener('submit',ev=>{const form=ev.target as HTMLFormElement;if(form.id==='search-form'){ev.preventDefault();page=1;navigate({view:'all',tool:''});announce(`${filterTools(currentTools(),state).length}件の教材が見つかりました。`);}if(form.id==='teacher-form')void unlock(ev as SubmitEvent);});
 let searchTimer:number|undefined;
 document.addEventListener('input',ev=>{const target=ev.target as HTMLInputElement;if(target.id==='search-input'){state.query=target.value;if(state.view!=='home'){clearTimeout(searchTimer);searchTimer=window.setTimeout(()=>{page=1;history.replaceState(null,'',routeUrl());render();},180);}}});
@@ -119,7 +168,7 @@ document.addEventListener('click',ev=>{const origin=ev.target as Element;const t
   if(target.dataset.detail){writeStore('session','kyozai:portal:list',JSON.stringify({state,y:scrollY}));navigate({view:'detail',tool:target.dataset.detail});}
   if(target.dataset.launch){const t=currentTools().find(t=>t.id===target.dataset.launch);if(!t){ev.preventDefault();return;}savePosition();recent=[t.id,...recent.filter(x=>x!==t.id)].slice(0,50);writeStore('local',KEY.recent,JSON.stringify(recent));}
   switch(target.dataset.action){
-    case 'unlock':{const dialog=document.querySelector<HTMLDialogElement>('#teacher-dialog')!;dialog.showModal();document.querySelector<HTMLInputElement>('#teacher-password')?.focus();break;}
+    case 'unlock':{const dialog=document.querySelector<HTMLDialogElement>('#teacher-dialog')!;clearTeacherInput(dialog);dialog.showModal();document.querySelector<HTMLInputElement>('#teacher-password')?.focus();break;}
     case 'close-dialog':document.querySelector<HTMLDialogElement>('#teacher-dialog')?.close();break;
     case 'show-password':{const input=document.querySelector<HTMLInputElement>('#teacher-password')!;const show=input.type==='password';input.type=show?'text':'password';target.textContent=show?'隠す':'表示';target.setAttribute('aria-pressed',String(show));break;}
     case 'lock':{teacher=false;teachers=[];try{sessionStorage.removeItem(KEY.teacher);}catch{}if(workCategories.some(c=>c.id===state.category)||state.view==='detail'){state={view:'home',category:'',query:'',grade:'',kind:'',tool:''};history.replaceState(null,'',routeUrl());}render();announce('先生モードを終了しました。');document.querySelector<HTMLButtonElement>('[data-action="unlock"]')?.focus({preventScroll:true});break;}
@@ -130,8 +179,26 @@ document.addEventListener('click',ev=>{const origin=ev.target as Element;const t
     case 'back-list':try{const list=JSON.parse(readStore('session','kyozai:portal:list')||'null');if(list?.state){navigate(list.state,false);requestAnimationFrame(()=>window.scrollTo(0,list.y||0));}else navigate({view:'all',tool:''});}catch{navigate({view:'all',tool:''});}break;
   }
 });
-document.addEventListener('close',ev=>{if((ev.target as HTMLElement).id==='teacher-dialog')document.querySelector<HTMLButtonElement>('[data-action="unlock"]')?.focus();},true);
+document.addEventListener('close',ev=>{
+  const dialog=ev.target;
+  if(dialog instanceof HTMLDialogElement&&dialog.id==='teacher-dialog'&&!dialog.open){
+    clearTeacherInput(dialog);
+    document.querySelector<HTMLButtonElement>('[data-action="unlock"]')?.focus();
+  }
+},true);
+window.addEventListener('pagehide',()=>{
+  const dialog=document.querySelector<HTMLDialogElement>('#teacher-dialog');
+  if(dialog?.open){clearTeacherInput(dialog);dialog.close();}
+});
 window.addEventListener('popstate',()=>{readRoute();render();restorePosition();});
-window.addEventListener('pageshow',ev=>{if(ev.persisted){recent=readIds(readStore('local',KEY.recent));favorites=readIds(readStore('local',KEY.favorites));render();restorePosition();}});
+window.addEventListener('pageshow',ev=>{
+  if(!ev.persisted)return;
+  // 別の履歴画面で先生モードを終了した後に、戻る操作で古い表示を復活させない。
+  if(teacher&&!readStore('session',KEY.teacher)){teacher=false;teachers=[];readRoute();}
+  recent=readIds(readStore('local',KEY.recent));
+  favorites=readIds(readStore('local',KEY.favorites));
+  render();
+  restorePosition();
+});
 window.addEventListener('storage',ev=>{if(ev.key===KEY.favorites){favorites=readIds(ev.newValue);render();}if(ev.key===KEY.recent){recent=readIds(ev.newValue);render();}});
 void load();
