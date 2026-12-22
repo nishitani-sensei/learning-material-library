@@ -31,13 +31,19 @@ export function validateMetadata(m,folder,seen=new Set()){
     typeof update.summary!=='string' || !update.summary.trim())))fail('更新履歴には日付・種類・短い説明を入力してください');
   seen.add(m.id);return m;
 }
+function privatePart(name){
+  return name.startsWith('.') || /(?:~|\.(?:env|pem|key|dpapi|pfx|p12|bak|old|swp|sqlite3?|db))$/i.test(name)
+    || /^(?:先生モードのパスワード\.txt|passwords?\.(?:txt|json)|credentials\.json|id_rsa|id_ed25519)$/i.test(name);
+}
 async function inspectFiles(dir,base=dir){
+  if(!(await lstat(dir)).isDirectory())throw new Error('教材の保存場所を確認してください');
   const list=[];
   for(const e of await readdir(dir,{withFileTypes:true})){
     if(e.isSymbolicLink())throw new Error('教材にシンボリックリンクは含められません');
+    if(privatePart(e.name))throw new Error('公開しないファイルまたはフォルダーが教材に含まれています');
     const p=path.join(dir,e.name);
     if(e.isDirectory())list.push(...await inspectFiles(p,base));
-    else {if(/(^\.|\.(?:env|pem|key|dpapi)$)/i.test(e.name))throw new Error('公開しないファイルが教材に含まれています');list.push(path.relative(base,p).split(path.sep).join('/'));}
+    else list.push(path.relative(base,p).split(path.sep).join('/'));
   }return list;
 }
 async function expandAssetBundle(source, destination) {
@@ -52,7 +58,7 @@ async function expandAssetBundle(source, destination) {
   const details = listings[1].stdout.trimEnd().split(/\r?\n/);
   if (entries.length !== details.length || entries.some((entry, index) =>
     !validRelative(entry.replace(/\/$/, '')) || !/^[\w@./-]+$/.test(entry) ||
-    entry.split('/').some(part => part.startsWith('.') || /\.(?:env|pem|key|dpapi)$/i.test(part)) ||
+    entry.split('/').some(privatePart) ||
     !/^[-d]/.test(details[index]))) {
     throw new Error('教材の素材に公開できないパスまたはファイルが含まれています');
   }
@@ -126,7 +132,9 @@ export async function buildCatalog(projectRoot=root){
   }
   for(const module of published) await copyModuleFiles(projectRoot,module,path.join(publicDir,'tools',module.id));
   await cp(path.join(projectRoot,'shared'),path.join(publicDir,'shared'),{recursive:true});
-  await writeFile(path.join(publicDir,'library.config.json'),JSON.stringify({teacherMode:config,version:'1.0.0'},null,2)+'\n');
+  // 設定にメモ等が追加されても、照合に必要な3項目だけを書き出す。
+  const {algorithm,salt,digest}=config;
+  await writeFile(path.join(publicDir,'library.config.json'),JSON.stringify({teacherMode:{algorithm,salt,digest},version:'1.0.0'},null,2)+'\n');
   return result;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
