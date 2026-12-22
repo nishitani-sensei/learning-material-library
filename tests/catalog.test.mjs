@@ -7,6 +7,29 @@ test('先生用教材にも教科を指定でき、児童用には仕事の分�
   assert.throws(()=>validateMetadata({...metadata,category:'lesson'},'sample'));
 });
 test('紹介情報の重複ID・分類・起動先・学年の誤りを検出',()=>{const seen=new Set();validateMetadata(metadata,'sample',seen);assert.throws(()=>validateMetadata(metadata,'sample',seen));for(const patch of [{category:'unknown'},{entry:'../index.html'},{grades:[0]},{audience:'teacher',category:'lesson',grades:[1]}])assert.throws(()=>validateMetadata({...metadata,...patch},'sample'));for(const p of ['/index.html','a\\b','https://a','a/../b','a//b'])assert.equal(validRelative(p),false);});
+test('照合に不要なメモを公開せず、バックアップや個人用設定を教材から除外する',async t=>{
+  const temp=await mkdtemp(path.join(os.tmpdir(),'kyozai-privacy-'));
+  t.after(()=>rm(temp,{recursive:true,force:true}));
+  const module=path.join(temp,'modules/sample');
+  const files=path.join(module,'files');
+  for(const p of [files,path.join(temp,'config'),path.join(temp,'shared')])await mkdir(p,{recursive:true});
+  await writeFile(path.join(module,'module.json'),JSON.stringify(metadata));
+  await writeFile(path.join(files,'index.html'),'<html></html>');
+  await writeFile(path.join(files,'preview.svg'),'<svg/>');
+  const teacherMode={algorithm:'SHA-256',salt:'a'.repeat(32),digest:'b'.repeat(64)};
+  await writeFile(path.join(temp,'config/teacher-mode.json'),JSON.stringify({...teacherMode,memo:'private'}));
+  await buildCatalog(temp);
+  const config=JSON.parse(await readFile(path.join(temp,'public/library.config.json'),'utf8'));
+  assert.deepEqual(config.teacherMode,teacherMode);
+  for(const name of ['password.json','先生モードのパスワード.txt','index.html.bak','students.sqlite']){
+    const file=path.join(files,name);
+    await writeFile(file,'fixture');
+    await assert.rejects(buildCatalog(temp),/公開しないファイル/);
+    await rm(file);
+  }
+  await mkdir(path.join(files,'.local'));
+  await assert.rejects(buildCatalog(temp),/公開しないファイル/);
+});
 test('まとめた素材を元の相対パスで展開し、隠しファイルを拒否する', async () => {
   const temp = await mkdtemp(path.join(os.tmpdir(), 'kyozai-bundle-'));
   try {
@@ -27,6 +50,10 @@ test('まとめた素材を元の相対パスで展開し、隠しファイル�
     await buildCatalog(temp);
     assert.equal(await readFile(path.join(temp, 'public/tools/sample/assets/style.css'), 'utf8'), 'body{}');
     await assert.rejects(() => readFile(path.join(temp, 'public/tools/sample/assets.tar.gz')), {code: 'ENOENT'});
+    await writeFile(path.join(source, 'assets/index.html.bak'), 'fixture');
+    execFileSync('tar', ['-czf', archive, '-C', source, 'assets']);
+    await assert.rejects(() => buildCatalog(temp), /公開できないパス/);
+    await rm(path.join(source, 'assets/index.html.bak'));
     await writeFile(path.join(source, 'assets/.env'), 'fixture');
     execFileSync('tar', ['-czf', archive, '-C', source, 'assets']);
     await assert.rejects(() => buildCatalog(temp), /公開できないパス/);
