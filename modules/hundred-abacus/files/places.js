@@ -148,7 +148,7 @@ const Places=(()=>{
     draw();
   };
   document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>slide(+b.dataset.shift));
-  function input(initial=''){
+  function input(){
     const title=make('label','', '数字か 漢数字を 入れよう。');
     title.htmlFor='manual';
     const field=make('input');
@@ -156,7 +156,6 @@ const Places=(()=>{
     field.type='text';field.maxLength=160;field.autocomplete='off';
     field.spellcheck=false;
     field.placeholder='れい　30502、三万五千、12.345';
-    field.value=initial;
     const error=make('p','error');
     error.setAttribute('role','alert');
     function submit(){
@@ -169,7 +168,7 @@ const Places=(()=>{
     UI.open('数を入れる',[title,field,error,button('位取り板に うつす','green',submit)]);
     field.focus();
   }
-  $('#p-input').onclick=()=>input();
+  $('#p-input').onclick=input;
   document.addEventListener('click',e=>{
     if(editing&&e.target.closest('#places')&&!e.target.closest('button,select,.picker')){
       editing=false;highlight();
@@ -177,5 +176,5 @@ const Places=(()=>{
   });
   resetRange();
   draw();
-  return {accept,input};
+  return {accept};
 })();

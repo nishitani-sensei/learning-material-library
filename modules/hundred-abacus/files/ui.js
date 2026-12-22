@@ -20,7 +20,6 @@ const UI = (() => {
     down:'M6 9L12 15L18 9',next:'M8 5L15 12L8 19',close:'M5 5L19 19M19 5L5 19',
     pack:'M3 5H21M3 12H21M3 19H21M3 3V21M8 3V7M13 3V7M8 10V14M13 10V14M8 17V21',
     edit:'M4 16L16 4Q19 1 22 6L9 19L3 21ZM14 6L18 10M15 21H21',
-    mic:'M9 5A3 3 0 1 1 15 5V11A3 3 0 0 1 9 11ZM5 10V11A7 7 0 0 0 19 11V10M12 18V22M9 22H15',
     book:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20',
     del:'M2 12L8 4H22V20H8ZM11 9L17 15M17 9L11 15'
   };
@@ -48,16 +47,11 @@ const UI = (() => {
     return s;
   }
   const dialog=$('#modal'),content=$('#modal-content');
-  let cleanup;
   function close() {
-    if(cleanup)cleanup();
-    cleanup=null;
     dialog.close();
     content.replaceChildren();
   }
-  function open(title,children,onClose) {
-    if (cleanup)cleanup();
-    cleanup=onClose;
+  function open(title,children) {
     $('#modal-title').textContent=title;
     content.replaceChildren(...children);
     if(!dialog.open) dialog.showModal();
@@ -72,7 +66,7 @@ const UI = (() => {
   };
   const help={
     abacus:['100玉そろばん','みぎの 玉を おすと、そこまでの 玉が 左に うごくよ。左の 玉を おすと、みぎに もどるよ。','玉に ゆびを おいて、よこに すべらせてみよう。左に あつめた 玉は いくつかな？','「数字」を おすと、かずの 見せかたを かえられるよ。「10のまとまりに」で、上から 10こずつ ならべよう。'],
-    places:['位取り板','「数を入れる」で 数字や 漢数字を 入れよう。マスを おすと、そこだけ かえられるよ。','×10では 左へ 1つ、÷10では 右へ 1つ、数字が うごくよ。音声入力は 先生と いっしょに つかおう。'],
+    places:['位取り板','「数を入れる」で 数字や 漢数字を 入れよう。マスを おすと、そこだけ かえられるよ。','×10では 左へ 1つ、÷10では 右へ 1つ、数字が うごくよ。'],
     quiz:['数の位クイズ','レベルを えらぶと 5もん はじまるよ。すうじを 入れて「こたえる」を おすか、あう ものを えらぼう。','ヒントを 見ながら、なんどでも ためせるよ。']
   };
   function showHelp(){
