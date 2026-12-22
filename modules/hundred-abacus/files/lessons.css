@@ -239,7 +239,6 @@
  .feedback{gap:9px}.feedback h3{font-size:26px}.stamp{width:23vh}.feedback p{font-size:19px}
  .again button,.next{font-size:17px;min-height:38px}
 }
-.recognized{display:block;text-align:center;overflow-wrap:anywhere;color:var(--teal);font-size:clamp(21px,4vw,34px)}
 
 @media(min-height:541px) and (max-height:800px) and (orientation:landscape){
   .difficulty{gap:1.35vh}
@@ -284,7 +283,7 @@
 @media(max-height:480px) and (orientation:landscape){
  #places{gap:8px}
  .place-content{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
- .p-top{grid-column:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .p-top{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:5px}
  .p-top i{display:none}
  .p-top button,.p-top .picker,.p-top .picker select{min-height:36px;font-size:13px;padding:3px}
  .p-top .picker{width:100%}.p-top .picker select{text-align-last:center}
