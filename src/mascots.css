@@ -1,0 +1,172 @@
+/* 本だなの前に立つふたり。右の更新欄とは別に、使える幅に合わせる。 */
+.hero.welcome {
+  --scene: 48%;
+  padding: 20px clamp(20px, 2.15vw, 34px) 24px;
+  grid-template-columns: minmax(0,1fr) var(--scene);
+  align-items: center;
+  background: radial-gradient(ellipse at 76% 20%, #fff9dc 0%, transparent 56%), #eef1e3;
+  container-type: inline-size;
+}
+.welcome .hero-copy { position: relative; z-index: 1; pointer-events: none; }
+.welcome .eyebrow { margin-bottom: 8px; font-size: 12px; color: #65744e; }
+.welcome h1 { font-size: clamp(24px, 5.3cqi, 39px); line-height: 1.52; letter-spacing: .055em; }
+.welcome .hero-search { margin-top: 14px; min-width: 0; }
+.welcome-scene {
+  display: flex;
+  position: relative;
+  align-items: end;
+  justify-content: center;
+  isolation: isolate;
+  min-height: 150px;
+}
+.welcome-scene .bookcase {
+  position: absolute;
+  bottom: -9%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120%;
+  height: 125%;
+  opacity: .51;
+  z-index: -1;
+  object-fit: contain;
+  pointer-events: none;
+}
+.welcome-scene button {
+  position: relative;
+  padding: 0;
+  width: 52%;
+  margin-inline: -1%;
+  border-radius: 40%;
+}
+.welcome-scene button:first-of-type { left: 3%; }
+.welcome-scene button::before {
+  content: "";
+  position: absolute;
+  inset: auto 15% 1% 15%;
+  height: 9%;
+  border-radius: 50%;
+  background: #86673533;
+  z-index: -1;
+}
+.welcome-scene button img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 192px;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 3px 2px #5b462215);
+  transition: transform .18s ease;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .welcome-scene button:hover img { transform: translateY(-4px); }
+}
+.welcome-bubble,.mascot-note p {
+  position: relative;
+  background: #fffefa;
+  border: 1px solid #d9dfcc;
+  border-radius: 16px;
+  color: #364638;
+  box-shadow: 0 3px 0 #4d612808;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.65;
+  line-break: strict;
+}
+.welcome-bubble {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 7px 10px 7px 18px;
+}
+.welcome-bubble::before,.mascot-note p::before {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  background: inherit;
+  border-top: inherit;
+  border-left: inherit;
+  transform: rotate(45deg);
+  top: -8px;
+  right: 35%;
+}
+.welcome-bubble[data-talking="fumikan"]::before { right: 12%; }
+.speaker { display: block; width: fit-content; font-size: 12px; font-weight: 700; letter-spacing: .035em; }
+.ohafuku { color: #984c2c; }
+.fumikan { color: #146485; }
+.welcome-bubble button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  border-radius: 12px;
+  padding: 5px 12px;
+  min-height: 44px;
+  background: #eef3e8;
+  color: #355c43;
+  font-size: 13px;
+  font-weight: 700;
+}
+.welcome-bubble button:hover { background: #e1ebd8; }
+.welcome-bubble button span { font-size: 21px; line-height: 1; }
+.growing-note .text-button { margin-left: auto; font-size: 14px; color: var(--green); }
+
+.mascot-note { display: flex; gap: 14px; align-items: center; }
+.mascot-note img { width: 88px; height: auto; flex: none; }
+.mascot-note p { padding: 10px 16px; margin: 0; }
+.mascot-note p::before { top: calc(50% - 7px); right: auto; left: -8px; transform: rotate(-45deg); }
+.list-intro { display: flex; align-items: end; justify-content: space-between; gap: 15px; }
+.list-intro .breadcrumb { margin-bottom: 12px; }
+.list-intro .mascot-note { max-width: 54%; min-height: 88px; }
+.list-intro .mascot-note p { max-width: 24em; font-size: 14px; }
+.guided-empty { padding: 32px 18px; }
+.guided-empty .mascot-note { max-width: 490px; margin: 16px auto 24px; justify-content: center; }
+.guided-empty img { width: min(28%, 124px); }
+.guided-empty .mascot-note p { font-size: 16px; }
+.results-heading p { min-width: 0; overflow-wrap: anywhere; }
+.results-heading>span { flex-shrink: 0; }
+
+.mascot-tour .guide-card { padding: 22px; }
+.mascot-tour h2 { display: flex; align-items: center; gap: 10px; margin: 0; color: #344d35; }
+.mascot-tour h2 span { color: var(--brown); font-size: 15px; }
+.mascot-tour .mascot-note { flex-direction: column; margin-top: 12px; }
+.mascot-tour img { width: 118px; }
+.mascot-tour .mascot-note p { background: #f4f6eb; font-weight: 500; }
+.mascot-tour .mascot-note p::before { left: calc(50% - 7px); top: -8px; transform: rotate(45deg); }
+.tour-start { margin-top: 20px; }
+
+@container (max-width: 500px) {
+  .welcome-scene { min-height: 0; }
+  .welcome .eyebrow { font-size: 10px; letter-spacing: .05em; }
+  .welcome-bubble { padding: 7px 8px 7px 12px; font-size: 14px; min-height: 84px; }
+  .welcome-bubble button { font-size: 12px; padding: 4px 8px; }
+}
+@container (max-width: 366px) {
+  .welcome h1 { font-size: clamp(17px, 5.9cqi, 21px); letter-spacing: .01em; }
+  .welcome .eyebrow { display: none; }
+  .welcome-bubble { display: block; padding: 10px 12px; min-height: 94px; }
+  .welcome-bubble button { position: absolute; top: 0; right: 5px; background: none; }
+  .welcome-bubble .speaker { min-height: 26px; max-width: calc(100% - 93px); }
+}
+@media (max-width: 680px) {
+  .hero.welcome { min-height: 0; padding: 17px 14px 15px; }
+  .list-intro { flex-direction: column; align-items: start; gap: 8px; }
+  .list-intro .breadcrumb { margin-bottom: 0; }
+  .list-intro .mascot-note { max-width: none; min-height: 87px; }
+  .list-intro .mascot-note img { width: 66px; }
+  .list-intro .mascot-note p { padding: 7px 12px; }
+  .growing-note { flex-wrap: wrap; gap: 4px; }
+  .growing-note>.icon { display: none; }
+  .growing-note .text-button { margin: 0; padding: 0; }
+  .guided-empty .mascot-note p { font-size: 14px; padding: 10px 12px; }
+  .mascot-tour { grid-template-columns: 1fr; }
+  .mascot-tour .mascot-note { flex-direction: row; }
+  .mascot-tour img { width: min(26%, 100px); }
+  .mascot-tour .mascot-note p::before { top: calc(50% - 7px); left: -8px; transform: rotate(-45deg); }
+}
