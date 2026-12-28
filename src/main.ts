@@ -1,4 +1,5 @@
 import './style.css';
+import {welcome,nextHint,listHint,emptyList,tour} from './mascots.ts';
 import {subjects,workCategories,categoryName,visibleTools,recentUpdates,filterTools,readIds,escapeHtml as e,parseCatalog,type Tool} from './lib.ts';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 const base=new URL(import.meta.env.BASE_URL,location.href);
@@ -65,13 +66,12 @@ function miniShelf(type:'favorites'|'recent'){const ids=type==='favorites'?favor
 function home(){
   const updates=updateSection();
   return `<div class="home-layout${updates?' home-layout--with-updates':''}">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero welcome" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">まなびの道具、ひとつずつ。</p>
         <h1 id="hero-title">さあ、きょうは<br>なにを学ぼう<span class="hero-period">。</span></h1>
-        <p class="hero-description">「やってみたい」が見つかる、小さなライブラリ。<br>すきな教科から、学びのとびらをひらこう。</p>
       </div>
-      <img class="hero-illustration" src="${asset('images/library.svg')}" alt="" width="420" height="280">
+      ${welcome(asset('images/library.svg'))}
       <div class="hero-search">${searchForm()}</div>
     </section>
     ${updates}
@@ -91,13 +91,38 @@ function home(){
     </div>
     <div class="tool-grid">${currentTools().slice().sort((a,b)=>b.updated.localeCompare(a.updated)||a.id.localeCompare(b.id)).slice(0,6).map(card).join('')}</div>
   </section>
-  <aside class="growing-note">${icon('leaf')}<div><strong>この本だなは、少しずつ育ちます。</strong><p>いまは組込み見本を公開しています。これから、いろいろな教科の教材や道具をふやしていきます。</p></div></aside>`;
+  <aside class="growing-note">${icon('book')}<div><strong>はじめての人へ</strong><p>ふみかんとおはふく大福くんが、教材のさがし方や、またつかうときのコツを教えるよ。</p></div><button class="text-button" data-nav="guide">使い方のごあんない ${icon('arrow')}</button></aside>`;
 }
 function filters(){return `<div class="filter-row"><label>教科・分類<select id="filter-category"><option value="">すべて</option><optgroup label="教科">${subjects.map(s=>`<option value="${s.id}" ${state.category===s.id?'selected':''}>${s.name}</option>`).join('')}</optgroup>${teacher?`<optgroup label="先生の仕事">${workCategories.map(c=>`<option value="${c.id}" ${state.category===c.id?'selected':''}>${c.name}</option>`).join('')}</optgroup>`:''}</select></label><label>学年<select id="filter-grade"><option value="">すべての学年</option>${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${state.grade===String(g)?'selected':''}>${g}年生</option>`).join('')}</select></label><label>教材の種類<select id="filter-kind"><option value="">すべての種類</option>${[...new Set(currentTools().map(t=>t.kind))].map(k=>`<option value="${e(k)}" ${state.kind===k?'selected':''}>${e(k)}</option>`).join('')}</select></label><button class="reset-button" data-action="reset">条件をクリア</button></div>`;}
-function listing(){let tools=currentTools();const isFav=state.view==='favorites',isRecent=state.view==='recent';if(isFav)tools=favorites.map(id=>tools.find(t=>t.id===id)).filter((t):t is Tool=>!!t);if(isRecent)tools=recent.map(id=>tools.find(t=>t.id===id)).filter((t):t is Tool=>!!t);const selected=filterTools(tools,state);const title=isFav?'お気に入り':isRecent?'最近つかった教材':state.category?categoryName(state.category):'すべての教材';return `<div class="page-intro"><p class="breadcrumb"><button data-nav="home">ホーム</button><span aria-hidden="true"> / </span>${e(title)}</p><p class="eyebrow">あなたの「つかいたい」を、さがそう。</p><h1>${e(title)}</h1>${isFav||isRecent?'<p class="page-description">この端末に保存した本だなです。ほかの端末とは共有されません。</p>':''}</div>${searchForm(true)}${filters()}<div class="results-heading"><p id="result-count" role="status"><strong>${selected.length}</strong> 件の教材${state.query?` <span>「${e(state.query)}」</span>`:''}</p><span>新着・更新順${isRecent?'（最近つかった順）':''}</span></div>${selected.length?`<div class="tool-grid results-grid">${selected.slice(0,page*24).map(card).join('')}</div>${selected.length>page*24?'<div class="load-more"><button class="button-primary" data-action="more">つづきを見る（24件）</button></div>':''}`:`<div class="empty-results">${icon('book')}<h2>${isFav?'まだお気に入りの教材はありません':isRecent?'まだつかった教材はありません':'ぴったりの教材は、まだありません'}</h2><p>${state.query||state.category||state.grade||state.kind?'ことばをかえたり、条件をへらしてさがしてみよう。':'教材をひらいたり、お気に入りに追加してみよう。'}</p><button class="button-primary" data-action="reset">すべての教材を見る</button></div>`}`;}
+function listing(){
+  const available=currentTools();
+  const shelf=state.view==='favorites'||state.view==='recent' ? state.view : 'all';
+  const ids=shelf==='favorites'?favorites:recent;
+  const tools=shelf==='all'?available:ids.map(id=>available.find(t=>t.id===id)).filter((t):t is Tool=>!!t);
+  const selected=filterTools(tools,state);
+  const title=shelf==='favorites'?'お気に入り':shelf==='recent'?'最近つかった教材':state.category?categoryName(state.category):'すべての教材';
+  const showHint=tools.length>0 && !workCategories.some(c=>c.id===state.category);
+  return `<div class="page-intro list-intro">
+    <div>
+      <p class="breadcrumb"><button data-nav="home">ホーム</button><span aria-hidden="true"> / </span>${e(title)}</p>
+      <h1>${e(title)}</h1>
+      ${shelf!=='all'?'<p class="page-description">この端末に保存した本だなです。ほかの端末とは共有されません。</p>':''}
+    </div>
+    ${showHint?listHint(shelf,state,selected.length):''}
+  </div>${searchForm(true)}${filters()}
+  <div class="results-heading">
+    <p id="result-count" role="status"><strong>${selected.length}</strong> 件の教材${state.query?` <span>「${e(state.query)}」</span>`:''}</p>
+    <span>${shelf==='recent'?'最近つかった順':shelf==='favorites'?'お気に入りに追加した順':'新着・更新順'}</span>
+  </div>
+  ${selected.length?`<div class="tool-grid results-grid">${selected.slice(0,page*24).map(card).join('')}</div>
+    ${selected.length>page*24?'<div class="load-more"><button class="button-primary" data-action="more">つづきを見る（24件）</button></div>':''}`
+    :emptyList(shelf,tools.length>0)}`;
+}
 let page=1;
 function detail(){const t=currentTools().find(t=>t.id===state.tool);if(!t)return `<div class="empty-results">${icon('book')}<h1>この教材は表示できません</h1><p>教材が見つからないか、現在の表示モードでは利用できません。</p><button class="button-primary" data-nav="all">教材をさがす</button></div>`;return `<p class="breadcrumb"><button data-action="back-list">← 一覧へ戻る</button></p><div class="detail-layout"><div class="detail-preview"><img src="${asset(t.thumbnail)}" alt="${e(t.title)}の見本" width="600" height="340"><p>${t.sample?'教材を追加する仕組みを確認するための組込み見本です。':'教材の見本です。'}</p></div><article class="detail-content"><p class="eyebrow">${e(categoryName(t.category))} ／ ${e(t.kind)}</p><h1>${e(t.title)}</h1><p class="detail-description">${e(t.description)}</p><dl class="detail-meta"><div><dt>対象</dt><dd>${t.audience==='teacher'?'先生用':t.grades.length?t.grades.map(g=>g+'年生').join('・'):'学年共通'}</dd></div><div><dt>更新日</dt><dd>${e(t.updated.replaceAll('-','/'))}</dd></div></dl><a class="button-primary" href="${asset(t.entry)}" data-launch="${t.id}">教材をひらく ${icon('arrow')}</a><button class="detail-favorite" data-favorite="${t.id}" aria-pressed="${favorites.includes(t.id)}">${icon('heart')}${favorites.includes(t.id)?'お気に入りから外す':'お気に入りに追加'}</button><h2>つかい方</h2><ol class="instruction-list">${t.instructions.map(s=>`<li>${e(s)}</li>`).join('')}</ol><div class="tags">${t.tags.map(tag=>`<span># ${e(tag)}</span>`).join('')}</div></article></div>`;}
-function guide(){return `<div class="page-intro"><p class="eyebrow">はじめての方へ</p><h1>使い方のごあんない</h1><p>ひとつ見つけて、ひとつためす。学びの道具を気軽につかってみよう。</p></div><div class="guide-grid">${[['01','さがす','教科のボタンや、キーワード・学年で、つかいたい教材をさがします。'],['02','ひらく','「ひらく」を押すと、教材のページにうつります。「使い方」で説明も読めます。'],['03','またつかう','♡を押すとお気に入りに追加できます。つかった教材は「最近つかった教材」にもならびます。']].map(([n,t,d])=>`<section class="guide-card"><span>${n}</span><h2>${t}</h2><p>${d}</p></section>`).join('')}</div><div class="guide-notes"><h2>先生へ</h2><p>右上の「先生用をひらく」から、先生用パスワードを入力します。同じ本だなに仕事用の道具が加わります。使い終わったら「先生モードを終了」を押してください。</p><h2>保存について</h2><p>お気に入りと最近つかった教材は、この端末のブラウザーに保存されます。保存が使えない場合も教材はひらけます。初期の見本では児童名や成績などの個人情報を入力しません。</p><h2>教材の利用について</h2><p>組込み見本は授業や仕組みの確認に使えます。今後追加する教材は、それぞれに記載する利用条件を確認してください。</p><h2>表示モードについて</h2><p>先生用パスワードは一覧を切り替えるためのものです。教材ファイル自体の公開を制限する仕組みではありません。</p></div>`;}
+function guide(){return `<div class="page-intro"><p class="eyebrow">はじめての方へ</p><h1>使い方のごあんない</h1><p>ふみかんとおはふく大福くんといっしょに、本だなを見てみよう。</p></div>
+  ${tour()}
+  <div class="guide-notes"><h2>先生へ</h2><p>右上の「先生用をひらく」から、先生用パスワードを入力します。同じ本だなに仕事用の道具が加わります。使い終わったら「先生モードを終了」を押してください。</p><h2>保存について</h2><p>お気に入りと最近つかった教材は、この端末のブラウザーに保存されます。保存が使えない場合も教材はひらけます。初期の見本では児童名や成績などの個人情報を入力しません。</p><h2>教材の利用について</h2><p>組込み見本は授業や仕組みの確認に使えます。今後追加する教材は、それぞれに記載する利用条件を確認してください。</p><h2>表示モードについて</h2><p>先生用パスワードは一覧を切り替えるためのものです。教材ファイル自体の公開を制限する仕組みではありません。</p></div>`;}
 function dialogs(){return `<dialog id="teacher-dialog" aria-labelledby="teacher-title"><form id="teacher-form"><button type="button" class="dialog-close" data-action="close-dialog" aria-label="閉じる">${icon('close')}</button><div class="dialog-icon">${icon('lock')}</div><p class="eyebrow">先生のための、もうひとつの本だな。</p><h2 id="teacher-title">先生用をひらく</h2><p>先生用パスワードを入力すると、<br>授業や仕事に使える道具が加わります。</p><label class="password-label" for="teacher-password">先生用パスワード</label><div class="password-input"><input id="teacher-password" type="password" autocomplete="off" required autofocus><button type="button" data-action="show-password" aria-pressed="false">表示</button></div><p id="password-error" class="form-error" role="alert"></p><button id="teacher-submit" class="button-primary" type="submit">先生用をひらく ${icon('arrow')}</button><p class="dialog-footnote">このタブだけで先生モードになります。</p></form></dialog>`;}
 function render(){const focus=document.activeElement as HTMLInputElement|null;const wasSearch=focus?.id==='search-input';const cursor=wasSearch?focus?.selectionStart:null;const main=loading?'<div class="empty-results" role="status">本だなを準備しています…</div>':loadError?'<div class="empty-results"><h1>教材を読み込めませんでした</h1><p>通信を確認して、もう一度ためしてください。</p><button class="button-primary" data-action="retry">もう一度読み込む</button></div>':state.view==='home'?home():state.view==='detail'?detail():state.view==='guide'?guide():state.view==='developer'?developerGuide():listing();app.innerHTML=`${header()}${mobileNav()}<div class="site-layout">${sidebar()}<div class="content-wrap"><main id="main" tabindex="-1">${main}</main><footer class="site-footer"><span>${icon('book')}教材ライブラリ</span><p>まなぶ時間を、もっと心地よく。</p>
     <a class="button-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSdI_o0PR8EG2rF800PkHnrEmNggwOCUmqchBijHEQlBRX2UKg/viewform">お問い合わせ ${icon('arrow')}</a>
@@ -172,6 +197,7 @@ document.addEventListener('click',ev=>{const origin=ev.target as Element;const t
     case 'close-dialog':document.querySelector<HTMLDialogElement>('#teacher-dialog')?.close();break;
     case 'show-password':{const input=document.querySelector<HTMLInputElement>('#teacher-password')!;const show=input.type==='password';input.type=show?'text':'password';target.textContent=show?'隠す':'表示';target.setAttribute('aria-pressed',String(show));break;}
     case 'lock':{teacher=false;teachers=[];try{sessionStorage.removeItem(KEY.teacher);}catch{}if(workCategories.some(c=>c.id===state.category)||state.view==='detail'){state={view:'home',category:'',query:'',grade:'',kind:'',tool:''};history.replaceState(null,'',routeUrl());}render();announce('先生モードを終了しました。');document.querySelector<HTMLButtonElement>('[data-action="unlock"]')?.focus({preventScroll:true});break;}
+    case 'hint':nextHint(target.dataset.speaker);break;
     case 'subjects':showAllSubjects=!showAllSubjects;render();document.querySelector<HTMLButtonElement>('[data-action="subjects"]')?.focus({preventScroll:true});break;
     case 'reset':page=1;navigate({view:'all',query:'',category:'',grade:'',kind:'',tool:''},false);break;
     case 'retry':void load();break;
